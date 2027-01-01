@@ -1,0 +1,106 @@
+# Render Blueprint - deploys the API (Node.js) and the website (React) in one go.
+# The database is NOT created here: it lives on TiDB Cloud (free, MySQL-compatible).
+# See DEPLOY-RENDER-TIDB.md for the step-by-step guide.
+#
+# How to use: push this repo to GitHub, then in the Render dashboard choose
+# New -> Blueprint, connect the repo, and Render reads this file. It will ask you to fill in
+# the values marked "sync: false" (database address, Stripe keys, email/SMS details).
+#
+# Service names (community-giving-api, community-giving-app) decide the onrender.com web
+# addresses. If you rename them, update ALLOWED_ORIGINS / FRONTEND_URL / VITE_API_URL to match.
+
+services:
+  # ---------- Backend API (Node.js) ----------
+  - type: web
+    name: community-giving-api
+    runtime: node
+    region: singapore       # closest Render region to Australia. Choose a TiDB Cloud region near it (AWS Singapore)
+    plan: starter           # always-on. The free plan also works but "sleeps" after 15 minutes idle
+    rootDir: backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false         # paste the TiDB Cloud connection URL (mysql://user:password@host:4000/communitygiving)
+      - key: JWT_SECRET
+        generateValue: true # Render creates a strong random secret for you
+      - key: ADMIN_EMAIL
+        sync: false         # the email you will sign in with as the first administrator
+      - key: ADMIN_PASSWORD
+        sync: false         # 10+ characters with a digit, an uppercase letter and a symbol
+      - key: ADMIN_NAME
+        value: Administrator
+      - key: ALLOWED_ORIGINS
+        value: https://community-giving-app.onrender.com   # your website's address (update if you rename it or add a custom domain)
+      - key: FRONTEND_URL
+        value: https://community-giving-app.onrender.com
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: EMAIL_SMTP_HOST
+        sync: false
+      - key: EMAIL_SMTP_PORT
+        value: "587"
+      - key: EMAIL_SMTP_USERNAME
+        sync: false
+      - key: EMAIL_SMTP_PASSWORD
+        sync: false
+      - key: EMAIL_FROM_ADDRESS
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: Dhamma Sarana Temple Community
+      - key: ORG_NAME            # used on receipts, emails and the footer
+        value: Dhamma Sarana Temple Community
+      - key: ORG_SHORT_NAME      # used in the website header
+        value: Dhamma Sarana Temple
+      - key: SMS_TWILIO_ACCOUNT_SID
+        sync: false
+      - key: SMS_TWILIO_AUTH_TOKEN
+        sync: false
+      - key: SMS_TWILIO_FROM_NUMBER
+        sync: false
+
+  # ---------- Frontend (React) ----------
+  - type: web
+    name: community-giving-app
+    runtime: static
+    # No `region` here - static sites are served from Render's global CDN.
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    headers:
+      # TESTING PHASE: ask search engines not to list the site. Remove this block at launch.
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      # Standard security headers for the website (these stay after launch).
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(self), microphone=(), geolocation=()
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
+    routes:
+      # React Router client-side routing: any path that is not a real file falls back to index.html
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        value: https://community-giving-api.onrender.com   # your API's address (update if you rename it or add a custom domain)
+      - key: VITE_STRIPE_PUBLISHABLE_KEY
+        sync: false
