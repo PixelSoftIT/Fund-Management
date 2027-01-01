@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+html, body { @apply bg-paper text-ink font-body; }
+body { min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+h1, h2, h3, h4 { @apply font-display; }
+img { max-width: 100%; }
+
+/* iPhone Safari zooms the page when a field is focused and its text is under 16px: keep fields at 16px on small screens. */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* Comfortable touch targets for buttons and links styled as buttons on touch screens (phones, tablets). */
+@media (pointer: coarse) {
+  button, [role="button"], select, input[type="checkbox"] + span, summary { min-height: 40px; }
+}
+
+/* Keep content clear of the notch and the home bar on iPhone and iPad. */
+.safe-x { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+.safe-bottom { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+
+.focus-ring {
+  @apply outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ivory;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
