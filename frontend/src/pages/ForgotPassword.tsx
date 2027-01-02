@@ -31,9 +31,19 @@ export function ForgotPassword() {
     <div className="max-w-sm mx-auto px-4 py-10">
       {sent ? (
         <div className="bg-white rounded-2xl shadow-sm p-6 space-y-3" role="status">
-          <p className="font-medium">Check your email</p>
-          <p className="text-sm text-ink/70">If an account exists for <strong>{email}</strong>, a reset link has been sent. The link works for one hour.</p>
-          <Link to="/login" className="text-brand font-medium text-sm">Back to sign in</Link>
+          <p className="font-medium">Request received</p>
+          <p className="text-sm text-ink/70">
+            If <strong>{email}</strong> is registered on this site, we have sent it a link to choose a new password. The link works for one hour.
+          </p>
+          <ul className="text-sm text-ink/70 list-disc pl-5 space-y-1">
+            <li>It can take a few minutes. Please check your junk or spam folder.</li>
+            <li>If nothing arrives, you may have registered with a different email address, or not registered yet. Try another address, or <Link to="/register" className="text-brand font-medium">create an account</Link>.</li>
+            <li>Still stuck? Contact the temple office.</li>
+          </ul>
+          <div className="flex gap-4 pt-1">
+            <button type="button" onClick={() => setSent(false)} className="text-brand font-medium text-sm">Try a different email</button>
+            <Link to="/login" className="text-brand font-medium text-sm">Back to sign in</Link>
+          </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm p-6 space-y-4">
