@@ -41,6 +41,7 @@ export function Login() {
           <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="focus-ring w-full px-3 py-2 rounded-lg border border-ink/15" />
         </div>
         {error && <p className="text-red-700 text-sm" role="alert">{error}</p>}
+        <p className="text-sm text-right -mt-2"><Link to="/forgot-password" className="text-brand font-medium">Forgot password?</Link></p>
         <button disabled={loading} className="focus-ring w-full bg-brand text-ivory font-semibold py-2.5 rounded-lg hover:bg-brand-light transition-colors disabled:opacity-50">
           {loading ? 'Signing in…' : 'Sign in'}
         </button>

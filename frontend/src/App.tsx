@@ -13,6 +13,8 @@ import { SiteFooter } from './components/SiteFooter'
 import { Events } from './pages/Events'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
+import { ForgotPassword } from './pages/ForgotPassword'
+import { ResetPassword } from './pages/ResetPassword'
 import { MemberDashboard } from './pages/MemberDashboard'
 import { AdminDashboard } from './pages/AdminDashboard'
 import { ProgramRegister } from './pages/ProgramRegister'
@@ -60,6 +62,8 @@ export default function App() {
           <Route path="/events" element={<Events />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/portal" element={<ProtectedRoute><MemberDashboard /></ProtectedRoute>} />
           <Route path="/enrol" element={<ProtectedRoute><MyEnrolment /></ProtectedRoute>} />
           <Route path="/programs/register" element={<ProtectedRoute><ProgramRegister /></ProtectedRoute>} />
